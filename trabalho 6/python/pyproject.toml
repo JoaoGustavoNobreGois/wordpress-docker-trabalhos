@@ -1,0 +1,18 @@
+[project]
+name = "music-catalog-python"
+version = "1.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "ariadne",
+    "fastapi",
+    "grpcio",
+    "grpcio-tools",
+    "lxml",
+    # Python 3.12 import support landed in Spyne after the latest PyPI release.
+    "spyne @ https://github.com/arskom/spyne/archive/70d2ec72605af3ac557f0d4f95b4ad53a2621356.tar.gz",
+    "uvicorn",
+    "waitress",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,5 @@
+javascript/node_modules
+python/.venv
+**/__pycache__
+resultados
+*.pptx

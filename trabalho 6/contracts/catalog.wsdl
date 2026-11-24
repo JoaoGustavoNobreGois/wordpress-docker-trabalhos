@@ -1,0 +1,571 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions name="Catalog" targetNamespace="urn:trabalho6:catalog"
+  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xs="http://www.w3.org/2001/XMLSchema"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="urn:trabalho6:catalog">
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:trabalho6:catalog" elementFormDefault="qualified">
+      <xs:complexType name="User">
+        <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="age" type="xs:int"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Song">
+        <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="artist" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Playlist">
+        <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="ownerId" type="xs:int"/>
+          <xs:element name="songIds" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:element name="CreateUser">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="age" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateUserResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="user" type="tns:User"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetUser">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetUserResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="user" type="tns:User"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdateUser">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="age" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdateUserResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="user" type="tns:User"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeleteUser">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeleteUserResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="deleted" type="xs:boolean"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListUsers">
+        <xs:complexType>
+          <xs:sequence>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListUsersResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:User" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateSong">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="artist" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreateSongResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="song" type="tns:Song"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetSong">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetSongResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="song" type="tns:Song"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdateSong">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="artist" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdateSongResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="song" type="tns:Song"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeleteSong">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeleteSongResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="deleted" type="xs:boolean"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListSongs">
+        <xs:complexType>
+          <xs:sequence>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListSongsResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:Song" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreatePlaylist">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="ownerId" type="xs:int"/>
+          <xs:element name="songIds" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="CreatePlaylistResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="playlist" type="tns:Playlist"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetPlaylist">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetPlaylistResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="playlist" type="tns:Playlist"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdatePlaylist">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          <xs:element name="name" type="xs:string"/>
+          <xs:element name="ownerId" type="xs:int"/>
+          <xs:element name="songIds" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="UpdatePlaylistResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="playlist" type="tns:Playlist"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeletePlaylist">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DeletePlaylistResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="deleted" type="xs:boolean"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPlaylists">
+        <xs:complexType>
+          <xs:sequence>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPlaylistsResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:Playlist" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListUserPlaylists">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListUserPlaylistsResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:Playlist" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPlaylistSongs">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListPlaylistSongsResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:Song" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListSongPlaylists">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="id" type="xs:int"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="ListSongPlaylistsResponse">
+        <xs:complexType>
+          <xs:sequence>
+          <xs:element name="item" type="tns:Playlist" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="CreateUser">
+    <wsdl:part name="parameters" element="tns:CreateUser"/>
+  </wsdl:message>
+  <wsdl:message name="CreateUserResponse">
+    <wsdl:part name="parameters" element="tns:CreateUserResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetUser">
+    <wsdl:part name="parameters" element="tns:GetUser"/>
+  </wsdl:message>
+  <wsdl:message name="GetUserResponse">
+    <wsdl:part name="parameters" element="tns:GetUserResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UpdateUser">
+    <wsdl:part name="parameters" element="tns:UpdateUser"/>
+  </wsdl:message>
+  <wsdl:message name="UpdateUserResponse">
+    <wsdl:part name="parameters" element="tns:UpdateUserResponse"/>
+  </wsdl:message>
+  <wsdl:message name="DeleteUser">
+    <wsdl:part name="parameters" element="tns:DeleteUser"/>
+  </wsdl:message>
+  <wsdl:message name="DeleteUserResponse">
+    <wsdl:part name="parameters" element="tns:DeleteUserResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListUsers">
+    <wsdl:part name="parameters" element="tns:ListUsers"/>
+  </wsdl:message>
+  <wsdl:message name="ListUsersResponse">
+    <wsdl:part name="parameters" element="tns:ListUsersResponse"/>
+  </wsdl:message>
+  <wsdl:message name="CreateSong">
+    <wsdl:part name="parameters" element="tns:CreateSong"/>
+  </wsdl:message>
+  <wsdl:message name="CreateSongResponse">
+    <wsdl:part name="parameters" element="tns:CreateSongResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetSong">
+    <wsdl:part name="parameters" element="tns:GetSong"/>
+  </wsdl:message>
+  <wsdl:message name="GetSongResponse">
+    <wsdl:part name="parameters" element="tns:GetSongResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UpdateSong">
+    <wsdl:part name="parameters" element="tns:UpdateSong"/>
+  </wsdl:message>
+  <wsdl:message name="UpdateSongResponse">
+    <wsdl:part name="parameters" element="tns:UpdateSongResponse"/>
+  </wsdl:message>
+  <wsdl:message name="DeleteSong">
+    <wsdl:part name="parameters" element="tns:DeleteSong"/>
+  </wsdl:message>
+  <wsdl:message name="DeleteSongResponse">
+    <wsdl:part name="parameters" element="tns:DeleteSongResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListSongs">
+    <wsdl:part name="parameters" element="tns:ListSongs"/>
+  </wsdl:message>
+  <wsdl:message name="ListSongsResponse">
+    <wsdl:part name="parameters" element="tns:ListSongsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="CreatePlaylist">
+    <wsdl:part name="parameters" element="tns:CreatePlaylist"/>
+  </wsdl:message>
+  <wsdl:message name="CreatePlaylistResponse">
+    <wsdl:part name="parameters" element="tns:CreatePlaylistResponse"/>
+  </wsdl:message>
+  <wsdl:message name="GetPlaylist">
+    <wsdl:part name="parameters" element="tns:GetPlaylist"/>
+  </wsdl:message>
+  <wsdl:message name="GetPlaylistResponse">
+    <wsdl:part name="parameters" element="tns:GetPlaylistResponse"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePlaylist">
+    <wsdl:part name="parameters" element="tns:UpdatePlaylist"/>
+  </wsdl:message>
+  <wsdl:message name="UpdatePlaylistResponse">
+    <wsdl:part name="parameters" element="tns:UpdatePlaylistResponse"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePlaylist">
+    <wsdl:part name="parameters" element="tns:DeletePlaylist"/>
+  </wsdl:message>
+  <wsdl:message name="DeletePlaylistResponse">
+    <wsdl:part name="parameters" element="tns:DeletePlaylistResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListPlaylists">
+    <wsdl:part name="parameters" element="tns:ListPlaylists"/>
+  </wsdl:message>
+  <wsdl:message name="ListPlaylistsResponse">
+    <wsdl:part name="parameters" element="tns:ListPlaylistsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListUserPlaylists">
+    <wsdl:part name="parameters" element="tns:ListUserPlaylists"/>
+  </wsdl:message>
+  <wsdl:message name="ListUserPlaylistsResponse">
+    <wsdl:part name="parameters" element="tns:ListUserPlaylistsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListPlaylistSongs">
+    <wsdl:part name="parameters" element="tns:ListPlaylistSongs"/>
+  </wsdl:message>
+  <wsdl:message name="ListPlaylistSongsResponse">
+    <wsdl:part name="parameters" element="tns:ListPlaylistSongsResponse"/>
+  </wsdl:message>
+  <wsdl:message name="ListSongPlaylists">
+    <wsdl:part name="parameters" element="tns:ListSongPlaylists"/>
+  </wsdl:message>
+  <wsdl:message name="ListSongPlaylistsResponse">
+    <wsdl:part name="parameters" element="tns:ListSongPlaylistsResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="CatalogPortType">
+    <wsdl:operation name="CreateUser">
+      <wsdl:input message="tns:CreateUser"/>
+      <wsdl:output message="tns:CreateUserResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetUser">
+      <wsdl:input message="tns:GetUser"/>
+      <wsdl:output message="tns:GetUserResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateUser">
+      <wsdl:input message="tns:UpdateUser"/>
+      <wsdl:output message="tns:UpdateUserResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteUser">
+      <wsdl:input message="tns:DeleteUser"/>
+      <wsdl:output message="tns:DeleteUserResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListUsers">
+      <wsdl:input message="tns:ListUsers"/>
+      <wsdl:output message="tns:ListUsersResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="CreateSong">
+      <wsdl:input message="tns:CreateSong"/>
+      <wsdl:output message="tns:CreateSongResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetSong">
+      <wsdl:input message="tns:GetSong"/>
+      <wsdl:output message="tns:GetSongResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateSong">
+      <wsdl:input message="tns:UpdateSong"/>
+      <wsdl:output message="tns:UpdateSongResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteSong">
+      <wsdl:input message="tns:DeleteSong"/>
+      <wsdl:output message="tns:DeleteSongResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListSongs">
+      <wsdl:input message="tns:ListSongs"/>
+      <wsdl:output message="tns:ListSongsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="CreatePlaylist">
+      <wsdl:input message="tns:CreatePlaylist"/>
+      <wsdl:output message="tns:CreatePlaylistResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetPlaylist">
+      <wsdl:input message="tns:GetPlaylist"/>
+      <wsdl:output message="tns:GetPlaylistResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePlaylist">
+      <wsdl:input message="tns:UpdatePlaylist"/>
+      <wsdl:output message="tns:UpdatePlaylistResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePlaylist">
+      <wsdl:input message="tns:DeletePlaylist"/>
+      <wsdl:output message="tns:DeletePlaylistResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListPlaylists">
+      <wsdl:input message="tns:ListPlaylists"/>
+      <wsdl:output message="tns:ListPlaylistsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListUserPlaylists">
+      <wsdl:input message="tns:ListUserPlaylists"/>
+      <wsdl:output message="tns:ListUserPlaylistsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListPlaylistSongs">
+      <wsdl:input message="tns:ListPlaylistSongs"/>
+      <wsdl:output message="tns:ListPlaylistSongsResponse"/>
+    </wsdl:operation>
+    <wsdl:operation name="ListSongPlaylists">
+      <wsdl:input message="tns:ListSongPlaylists"/>
+      <wsdl:output message="tns:ListSongPlaylistsResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="CatalogBinding" type="tns:CatalogPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateUser">
+      <soap:operation soapAction="CreateUser"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetUser">
+      <soap:operation soapAction="GetUser"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateUser">
+      <soap:operation soapAction="UpdateUser"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteUser">
+      <soap:operation soapAction="DeleteUser"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListUsers">
+      <soap:operation soapAction="ListUsers"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreateSong">
+      <soap:operation soapAction="CreateSong"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetSong">
+      <soap:operation soapAction="GetSong"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateSong">
+      <soap:operation soapAction="UpdateSong"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteSong">
+      <soap:operation soapAction="DeleteSong"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListSongs">
+      <soap:operation soapAction="ListSongs"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CreatePlaylist">
+      <soap:operation soapAction="CreatePlaylist"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="GetPlaylist">
+      <soap:operation soapAction="GetPlaylist"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="UpdatePlaylist">
+      <soap:operation soapAction="UpdatePlaylist"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="DeletePlaylist">
+      <soap:operation soapAction="DeletePlaylist"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListPlaylists">
+      <soap:operation soapAction="ListPlaylists"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListUserPlaylists">
+      <soap:operation soapAction="ListUserPlaylists"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListPlaylistSongs">
+      <soap:operation soapAction="ListPlaylistSongs"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ListSongPlaylists">
+      <soap:operation soapAction="ListSongPlaylists"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="Catalog">
+    <wsdl:port name="CatalogPort" binding="tns:CatalogBinding">
+      <soap:address location="http://127.0.0.1:8080/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

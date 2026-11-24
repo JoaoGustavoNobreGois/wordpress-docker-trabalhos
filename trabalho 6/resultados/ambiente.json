@@ -1,0 +1,17 @@
+{
+  "started_at": "2026-11-24T11:55:52.050Z",
+  "node": "v22.22.1",
+  "python": "Python 3.12.14",
+  "os": "linux",
+  "kernel": "7.0.0-43-generic",
+  "architecture": "x64",
+  "cpu": "11th Gen Intel(R) Core(TM) i5-11400F @ 2.60GHz",
+  "available_logical_cpus": 12,
+  "memory_store": true,
+  "tls": false,
+  "transport": "loopback",
+  "order_seed": 6426,
+  "warmup_ms": 2000,
+  "measurement_ms": 10000,
+  "repetitions": 3
+}

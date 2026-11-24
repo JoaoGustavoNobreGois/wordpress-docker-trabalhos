@@ -1,0 +1,58 @@
+type User {
+  id: Int!
+  name: String!
+  age: Int!
+  playlists: [Playlist!]!
+}
+
+input UserInput {
+  name: String!
+  age: Int!
+}
+
+type Song {
+  id: Int!
+  name: String!
+  artist: String!
+  playlists: [Playlist!]!
+}
+
+input SongInput {
+  name: String!
+  artist: String!
+}
+
+type Playlist {
+  id: Int!
+  name: String!
+  ownerId: Int!
+  songIds: [Int!]!
+  songs: [Song!]!
+}
+
+input PlaylistInput {
+  name: String!
+  ownerId: Int!
+  songIds: [Int!]!
+}
+
+type Query {
+  users: [User!]!
+  user(id: Int!): User
+  songs: [Song!]!
+  song(id: Int!): Song
+  playlists: [Playlist!]!
+  playlist(id: Int!): Playlist
+}
+
+type Mutation {
+  createUser(input: UserInput!): User
+  updateUser(id: Int!, input: UserInput!): User
+  deleteUser(id: Int!): Boolean
+  createSong(input: SongInput!): Song
+  updateSong(id: Int!, input: SongInput!): Song
+  deleteSong(id: Int!): Boolean
+  createPlaylist(input: PlaylistInput!): Playlist
+  updatePlaylist(id: Int!, input: PlaylistInput!): Playlist
+  deletePlaylist(id: Int!): Boolean
+}
