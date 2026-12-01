@@ -129,7 +129,14 @@ function startSoap(catalog) {
 
   app.post('/soap', express.raw({ type: ['text/xml', 'application/xml'], limit: '64kb', inflate: false }),
     (req, res, next) => {
-      if (!req.body?.length || /<!(?:DOCTYPE|ENTITY)\b/i.test(req.body.toString())) return badRequest(res);
+      const xml = req.body?.toString();
+      if (!xml || /<!(?:DOCTYPE|ENTITY)\b/i.test(xml)) return badRequest(res);
+      if (xml.includes('<![CDATA[')) {
+        // node-soap trims the text on each side of a CDATA boundary.
+        const tokens = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>/g;
+        req.body = Buffer.from(xml.replace(tokens, (token, text) => text === undefined ? token :
+          text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')));
+      }
       next();
     });
   app.use('/soap', (error, _req, res, next) => {

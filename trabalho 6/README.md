@@ -2,7 +2,7 @@
 
 Computação Distribuída · Prof. Nabor C. Mendonça · João Gustavo Nobre Gois
 
-O mesmo catálogo musical em **JavaScript e Python**, com quatro interfaces por linguagem. Cada processo começa com 100 usuários, 1.000 músicas e 100 playlists de 20 faixas. O catálogo fica em memória e volta ao estado inicial quando o processo reinicia.
+O mesmo catálogo musical em **oito APIs independentes**. JavaScript e Python implementam REST, SOAP, GraphQL e gRPC. Cada API sobe em um processo próprio, em uma porta distinta, e começa com 100 usuários, 1.000 músicas e 100 playlists de 20 faixas. O catálogo fica em memória e volta ao estado inicial quando o processo reinicia.
 
 | Protocolo | JavaScript (Node.js 22) | Python (3.12) | Contrato |
 | --- | --- | --- | --- |
@@ -96,6 +96,21 @@ A suíte de integração inicia cada uma das oito versões em uma porta temporá
 O teste usa um gerador comum em Node.js, no mesmo host que o servidor. Cada cliente mantém uma chamada pendente por vez e reutiliza conexões. Para cada rodada, o script inicia um processo com a mesma base inicial, verifica o retorno, aquece por 2 s e inicia chamadas durante 10 s. Uma falha na verificação ou no aquecimento interrompe a bateria. As chamadas em andamento terminam antes do cálculo da vazão. A ordem das 144 rodadas é embaralhada com uma semente fixa. [Base inicial](contracts/seed.json)
 
 Os cenários consultam a música de ID 1 ou todas as 20 músicas da playlist de ID 1. A análise usa 1, 10 e 30 clientes simultâneos e três repetições por combinação. O tempo inclui a ida e volta pelo protocolo e a leitura da resposta no cliente. Os percentis por rodada usam as chamadas bem-sucedidas. O CSV reporta a mediana dos percentis e da vazão das três rodadas, com somas de chamadas e falhas.
+
+### Comparação direta com 10 clientes simultâneos
+
+Os valores abaixo mostram a latência p95 em milissegundos para cada API, usando a mediana das três rodadas. A bateria publicada foi medida na versão `d250d20`.
+
+| API | Consultar 1 música | Listar 20 músicas |
+| --- | ---: | ---: |
+| JavaScript REST | 5,333 | 3,985 |
+| JavaScript SOAP | 13,221 | 16,778 |
+| JavaScript GraphQL | 4,683 | 12,135 |
+| JavaScript gRPC | 5,730 | 6,102 |
+| Python REST | 9,075 | 11,655 |
+| Python SOAP | 48,445 | 64,374 |
+| Python GraphQL | 39,046 | 45,600 |
+| Python gRPC | 9,566 | 16,608 |
 
 - [Apresentação editável](apresentacao.pptx)
 - [Resumo das 48 combinações](resultados/resumo.csv)

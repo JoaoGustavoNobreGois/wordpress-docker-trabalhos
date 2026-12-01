@@ -1,4 +1,4 @@
-from json import JSONDecodeError
+from json import JSONDecodeError, loads
 
 from ariadne import ObjectType, make_executable_schema
 from ariadne.asgi import GraphQL
@@ -18,6 +18,11 @@ def path_id(value):
     raise CatalogError("INVALID_ARGUMENT", "id must be a positive integer")
 
 
+def json_number(value):
+    number = float(value)
+    return int(number) if number.is_integer() else number
+
+
 def rest_app(catalog):
     app = FastAPI()
 
@@ -31,7 +36,7 @@ def rest_app(catalog):
             data = {}
             if verb in ("POST", "PUT"):
                 try:
-                    data = await request.json()
+                    data = loads(await request.body(), parse_float=json_number)
                 except (JSONDecodeError, UnicodeDecodeError):
                     raise CatalogError("INVALID_ARGUMENT", "A JSON object is required") from None
                 if not isinstance(data, dict):

@@ -93,14 +93,17 @@ class Catalog:
         if resource == "Song":
             return {"name": name, "artist": label(data.get("artist"), "artist")}
 
-        owner = self._require("User", data.get("ownerId"), "ownerId")
+        owner_id = integer(data.get("ownerId"), "ownerId")
         song_ids = data.get("songIds")
         if not isinstance(song_ids, (list, tuple)) or not song_ids:
             raise CatalogError("INVALID_ARGUMENT", "songIds must be a nonempty list")
-        songs = [self._require("Song", song_id, "songIds") for song_id in song_ids]
-        if len(set(song_ids)) != len(songs):
+        song_ids = [integer(song_id, "songIds") for song_id in song_ids]
+        if len(set(song_ids)) != len(song_ids):
             raise CatalogError("INVALID_ARGUMENT", "songIds must not contain duplicates")
-        return {"name": name, "ownerId": owner["id"], "songIds": list(song_ids)}
+        self._require("User", owner_id, "ownerId")
+        for song_id in song_ids:
+            self._require("Song", song_id, "songIds")
+        return {"name": name, "ownerId": owner_id, "songIds": song_ids}
 
     def _create(self, resource, data):
         key = self.next_id[resource]
