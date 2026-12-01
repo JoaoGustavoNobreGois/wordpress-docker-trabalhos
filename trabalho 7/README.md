@@ -1,0 +1,97 @@
+# Trabalho 7 — Busca em redes P2P
+
+Computação Distribuída · Prof. Nabor C. Mendonça · João Gustavo Nobre Gois
+
+O programa lê uma configuração JSON e simula buscas por recursos em uma rede P2P não estruturada. O arquivo define os nós, os recursos locais e os enlaces bidirecionais. O nó de origem procura o recurso usando as informações disponíveis em cada vizinho visitado.
+
+## Configuração e execução
+
+Execute os comandos a partir de `trabalho 7`. O simulador usa Python 3.10 ou superior e a biblioteca padrão.
+
+| Topologia | Nós | Arestas | Vizinhos por nó |
+| --- | ---: | ---: | ---: |
+| [Anel](configuracoes/anel.json) | 12 | 12 | 2 |
+| [Grade 3 × 4](configuracoes/grade.json) | 12 | 17 | 2 a 4 |
+| [Três comunidades ligadas por pontes](configuracoes/comunidades.json) | 12 | 20 | 3 a 4 |
+
+O formato JSON usa os campos do enunciado. As chaves em `resources` identificam os nós e cada par em `edges` representa um enlace bidirecional.
+
+```json
+{
+  "num_nodes": 2,
+  "min_neighbors": 1,
+  "max_neighbors": 1,
+  "resources": {"n01": ["r01"], "n02": ["r02"]},
+  "edges": [["n01", "n02"]]
+}
+```
+
+O programa verifica se a rede é conexa, os graus estão dentro dos limites, todos os nós possuem recursos e cada enlace conecta dois nós diferentes. Também rejeita referências a nós desconhecidos e arestas duplicadas.
+
+```bash
+python3 p2p.py configuracoes/grade.json validate
+python3 p2p.py configuracoes/grade.json search n01 r12 5 flooding --trace
+```
+
+A busca recebe a origem, o recurso, o TTL e o algoritmo, nessa ordem. Use `--seed` para reproduzir um passeio aleatório e `--trace` para listar os envios.
+
+| Algoritmo | Estratégia |
+| --- | --- |
+| `flooding` | Difunde aos vizinhos, exceto ao remetente imediato. Cada nó processa a consulta uma vez. |
+| `informed_flooding` | Usa a inundação e consulta o cache local antes de retransmitir. |
+| `random_walk` | Sorteia uniformemente um vizinho por salto. O passeio pode voltar a um nó já visitado. |
+| `informed_random_walk` | Usa o passeio aleatório e consulta o cache local antes de avançar. |
+
+## O que é contado
+
+- O TTL limita os saltos do pedido. Um nó visitado com TTL zero ainda pode responder a partir dos seus recursos ou do cache, quando o algoritmo é informado.
+- Cada envio por uma aresta conta como uma mensagem. A resposta volta pelo caminho inverso, com uma mensagem por salto. A simulação para quando a primeira resposta chega à origem ou quando se esgotam os eventos.
+- A contagem inclui todos os envios já feitos até esse momento, inclusive duplicatas da inundação e mensagens enviadas para outros ramos enquanto a resposta retorna. Os nós envolvidos são os remetentes e destinatários distintos dessas mensagens, incluindo a origem.
+- Nas variantes informadas, cada nó que recebe uma resposta guarda a localização. A próxima busca pode receber a localização de um nó intermediário ou do cache da própria origem. A rota mostrada termina no nó que respondeu e o campo **Encontrado em** identifica o dono do recurso.
+
+## Roteiro para a demonstração ao vivo
+
+1. Valide o anel e a grade com o comando `validate`. Em seguida, execute o mesmo pedido nas duas topologias com TTL 2. No anel a busca encontra `r12` com **4 mensagens**. Na grade, o limite de saltos encerra a busca com **6 mensagens** sem localizar o recurso.
+
+   ```bash
+   python3 p2p.py configuracoes/anel.json search n01 r12 2 flooding --trace
+   python3 p2p.py configuracoes/grade.json search n01 r12 2 flooding --trace
+   ```
+
+2. Abra `python3 p2p.py configuracoes/grade.json shell` e digite os comandos abaixo. A primeira busca alcança o dono com **27 mensagens**. A segunda recupera a localização no cache da origem com **0 mensagens**. O passeio pelo recurso ausente encerra com **5 mensagens** e mostra revisitas no rastreamento.
+
+   ```text
+   search n01 r12 5 informed_flooding
+   search n01 r12 0 informed_random_walk
+   search n01 inexistente 5 random_walk --seed 7 --trace
+   sair
+   ```
+
+## Comparação experimental
+
+```bash
+python3 -m unittest -v
+python3 experimentos.py
+```
+
+O experimento executa **1.440 buscas** em 72 combinações. Ele varia a topologia, o TTL (2, 5 ou 10), a condição do cache e o algoritmo. Cada combinação usa as mesmas 20 consultas, sendo 16 a recursos existentes em outros nós e 4 a recursos ausentes. As sementes do sorteio e dos passeios são reproduzíveis.
+
+No cenário frio, o cache começa vazio. Na repetição, uma inundação informada prévia prepara o cache para cada consulta existente. A medição guarda o custo dessa preparação separadamente. Todos os algoritmos recebem a mesma preparação e os dois algoritmos sem cache servem de controle. Cada ensaio usa uma instância independente.
+
+Com **TTL 5 e cache frio**, a inundação encontrou mais recursos nas três topologias. O passeio aleatório enviou menos mensagens, com menor taxa de sucesso.
+
+| Topologia | Inundação, mensagens por busca | Sucesso | Passeio, mensagens por busca | Sucesso |
+| --- | ---: | ---: | ---: | ---: |
+| Anel | 9,90 | 75% | 5,30 | 30% |
+| Grade | 21,35 | 80% | 5,10 | 20% |
+| Comunidades | 19,80 | 80% | 5,55 | 45% |
+
+Na grade com TTL 5, o passeio informado passou de **5,10 para 1,00 mensagem por busca** na repetição. A taxa de sucesso passou de **20% para 80%**. A preparação custou em média **16,95 mensagens por ensaio**, incluindo os quatro pedidos ausentes que ficam sem aquecimento. As taxas usam as 20 consultas, portanto 80% representa encontrar todos os 16 recursos existentes da amostra.
+
+- [Apresentação com os gráficos](apresentacao.pptx)
+- [Resumo dos 72 cenários](resultados/resumo.csv)
+- [Medições das 1.440 buscas](resultados/buscas.csv)
+
+## Onde encontrar as partes principais
+
+Em [p2p.py](p2p.py), `Network.from_dict` valida a configuração, `Simulator.search` executa os quatro algoritmos e `main` disponibiliza a interface de linha de comando. [experimentos.py](experimentos.py) monta as consultas, executa os cenários e escreve os CSVs. [test_p2p.py](test_p2p.py) testa a validação, os saltos, a contagem, as revisitas e o cache.
