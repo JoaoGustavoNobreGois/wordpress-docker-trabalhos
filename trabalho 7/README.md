@@ -92,6 +92,21 @@ Na grade com TTL 5, o passeio informado passou de **5,10 para 1,00 mensagem por 
 - [Resumo dos 72 cenários](resultados/resumo.csv)
 - [Medições das 1.440 buscas](resultados/buscas.csv)
 
+### Gráficos dos testes de busca
+
+Os gráficos comparam os quatro algoritmos por topologia, TTL e condição do cache. A contagem de mensagens corresponde à busca medida. O custo do aquecimento está em uma coluna própria no CSV.
+
+![Média de mensagens por busca, comparando algoritmos, topologias, TTLs e condições de cache](resultados/graficos/mensagens.png)
+
+- [Taxa de sucesso](resultados/graficos/taxa-sucesso.png)
+- [Média de nós envolvidos](resultados/graficos/nos-envolvidos.png)
+
+Para regerar os três gráficos a partir de `resultados/resumo.csv`, execute o comando na pasta `trabalho 7`.
+
+```bash
+uv run --no-project --with matplotlib python gerar_graficos.py
+```
+
 ## Onde encontrar as partes principais
 
 Em [p2p.py](p2p.py), `Network.from_dict` valida a configuração, `Simulator.search` executa os quatro algoritmos e `main` disponibiliza a interface de linha de comando. [experimentos.py](experimentos.py) monta as consultas, executa os cenários e escreve os CSVs. [test_p2p.py](test_p2p.py) testa a validação, os saltos, a contagem, as revisitas e o cache.

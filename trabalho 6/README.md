@@ -120,3 +120,17 @@ Os valores abaixo mostram a latência p95 em milissegundos para cada API, usando
 A bateria registrou 3.322.749 chamadas bem-sucedidas em 144 rodadas. Houve variação entre repetições. Na consulta de uma música por gRPC em Python, com um cliente, a vazão foi de 552 a 3.118 chamadas por segundo.
 
 As medições descrevem as pilhas de software avaliadas em um host compartilhado, em loopback, com dados em memória e sem TLS. A rede, TLS, armazenamento persistente, bibliotecas e modelos de concorrência podem alterar a comparação em produção.
+
+### Gráficos dos testes de carga
+
+Os gráficos mostram a latência p95 e a vazão das oito APIs, para os dois tipos de consulta e as três cargas de concorrência. A latência usa escala logarítmica. Os valores são as medianas publicadas em `resultados/resumo.csv`.
+
+![Latência p95 das oito APIs por quantidade de clientes simultâneos](resultados/graficos/latencia-p95.png)
+
+![Vazão das oito APIs por quantidade de clientes simultâneos](resultados/graficos/vazao.png)
+
+Para regerar os gráficos a partir da pasta `trabalho 6`, use o comando abaixo. Para usar outra bateria completa, informe a pasta dela no fim do comando.
+
+```bash
+uv run --no-project --with matplotlib python gerar_graficos.py
+```
