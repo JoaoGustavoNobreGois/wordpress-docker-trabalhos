@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f0">
+  <title>Simulador de redes P2P</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="page-header">
+      <p class="course">Computação Distribuída <span>·</span> Trabalho 7</p>
+      <h1>Simulador de redes P2P</h1>
+      <p>Acompanhe a busca por um recurso, mensagem por mensagem.</p>
+    </header>
+
+    <div class="workspace-grid">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Configurar busca</h2>
+        <form id="search-form">
+          <fieldset id="settings" disabled>
+            <label for="topology">Topologia</label>
+            <select name="topology" id="topology"></select>
+
+            <div class="field-row">
+              <div>
+                <label for="origin">Nó de origem</label>
+                <select name="origin" id="origin"></select>
+              </div>
+              <div>
+                <label for="resource">Recurso</label>
+                <input name="resource" id="resource" list="resources" value="r12" maxlength="80" required>
+                <datalist id="resources"></datalist>
+              </div>
+            </div>
+
+            <label for="algorithm">Algoritmo</label>
+            <select name="algorithm" id="algorithm">
+              <option value="flooding">Inundação</option>
+              <option value="informed_flooding">Inundação informada</option>
+              <option value="random_walk">Passeio aleatório</option>
+              <option value="informed_random_walk">Passeio aleatório informado</option>
+            </select>
+            <p class="hint" id="algorithm-hint"></p>
+
+            <div class="field-row">
+              <div>
+                <label for="ttl">TTL</label>
+                <input name="ttl" id="ttl" type="number" min="0" max="100" step="1" value="2" aria-describedby="ttl-hint" required>
+              </div>
+              <div id="seed-field" hidden>
+                <label for="seed">Semente</label>
+                <input name="seed" id="seed" type="number" step="1" placeholder="Opcional" aria-describedby="seed-hint">
+              </div>
+            </div>
+            <p class="hint" id="ttl-hint">Número máximo de saltos da consulta.</p>
+            <p class="hint" id="seed-hint" hidden>Repita a semente para reproduzir o passeio.</p>
+
+            <button class="primary" id="run" type="submit">Simular busca <span aria-hidden="true">→</span></button>
+            <button class="plain" id="clear-cache" type="button">Limpar cache da rede</button>
+          </fieldset>
+          <p class="feedback" id="feedback" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel view" aria-labelledby="graph-title">
+        <div class="view-header">
+          <div>
+            <h2 id="graph-title">Rede</h2>
+            <p class="hint" id="network-info">Carregando topologias…</p>
+          </div>
+          <div class="legend" aria-label="Legenda da rede">
+            <span><i class="key origin-key"></i> Origem</span>
+            <span><i class="key request-key"></i> Consulta</span>
+            <span><i class="key reply-key"></i> Resposta</span>
+          </div>
+        </div>
+        <div class="network">
+          <canvas id="graph" role="img" aria-label="Rede P2P. A sequência de envios está disponível no histórico de mensagens."></canvas>
+          <div class="graph-caption" id="current-step">Aguardando uma busca</div>
+        </div>
+        <div class="playback" aria-label="Controle da animação">
+          <div class="transport">
+            <button type="button" id="previous" title="Passo anterior" aria-label="Passo anterior" disabled>←</button>
+            <button type="button" id="play" disabled>Reproduzir</button>
+            <button type="button" id="next" title="Próximo passo" aria-label="Próximo passo" disabled>→</button>
+          </div>
+          <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Posição na sequência de mensagens" disabled>
+          <output id="position" for="timeline">0 / 0</output>
+          <label class="speed" for="speed">
+            <span>Velocidade</span>
+            <select id="speed">
+              <option value="0.5">0,5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel result" aria-labelledby="result-title">
+        <h2 id="result-title">Resultado</h2>
+        <p class="result-status" id="result-status" role="status">Aguardando uma busca.</p>
+        <dl class="metrics">
+          <div><dt>Consultas</dt><dd id="requests">0</dd></div>
+          <div><dt>Respostas</dt><dd id="replies">0</dd></div>
+          <div><dt>Nós envolvidos</dt><dd id="involved">0</dd></div>
+        </dl>
+        <p class="route" id="route" hidden></p>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-title">
+        <h2 id="history-title">Histórico de mensagens</h2>
+        <p class="hint" id="empty-history">Cada envio vai aparecer aqui durante a simulação.</p>
+        <ol class="events" id="events"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

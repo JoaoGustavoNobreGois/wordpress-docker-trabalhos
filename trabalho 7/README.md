@@ -4,6 +4,14 @@ Computação Distribuída · Prof. Nabor C. Mendonça · João Gustavo Nobre Goi
 
 O programa lê uma configuração JSON e simula buscas por recursos em uma rede P2P não estruturada. O arquivo define os nós, os recursos locais e os enlaces bidirecionais. O nó de origem procura o recurso usando as informações disponíveis em cada vizinho visitado.
 
+## Visualização no navegador
+
+Na pasta `trabalho 7`, execute `python3 web.py` e abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A interface usa o mesmo simulador Python dos comandos de terminal e requer apenas a biblioteca padrão.
+
+Escolha a topologia, a origem, o recurso, o algoritmo e o TTL. **Simular busca** exibe as consultas e respostas na ordem dos envios, com controles de pausa, velocidade e navegação por mensagem. Na configuração inicial, a busca de `n01` por `r12` no anel envia três consultas e recebe uma resposta. Troque o anel pela grade para observar o mesmo pedido parar após seis consultas, sem localizar o recurso.
+
+**Repetir** reproduz a animação atual. Para testar o cache, execute uma nova busca com um algoritmo informado na mesma aba. **Limpar cache da rede** inicia a próxima busca com cache vazio. Nos passeios aleatórios, informe uma semente para reproduzir o trajeto.
+
 ## Configuração e execução
 
 Execute os comandos a partir de `trabalho 7`. O simulador usa Python 3.10 ou superior e a biblioteca padrão.

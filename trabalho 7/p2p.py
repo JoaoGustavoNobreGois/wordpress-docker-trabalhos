@@ -87,6 +87,21 @@ class Network:
 
 
 @dataclass(frozen=True)
+class SearchEvent:
+    kind: str
+    sender: str
+    recipient: str
+    ttl: int | None = None
+    owner: str | None = None
+
+    @property
+    def label(self):
+        if self.kind == "request":
+            return f"consulta {self.sender} -> {self.recipient} (TTL {self.ttl})"
+        return f"resposta {self.sender} -> {self.recipient} (dono {self.owner})"
+
+
+@dataclass(frozen=True)
 class SearchResult:
     owner: str | None
     request_messages: int
@@ -95,6 +110,7 @@ class SearchResult:
     cache_hit: bool
     route: tuple[str, ...]
     events: tuple[str, ...]
+    steps: tuple[SearchEvent, ...] = ()
 
     @property
     def messages(self):
@@ -136,24 +152,25 @@ class Simulator:
         involved = {node_id}
         seen = set()
         request_count = reply_count = 0
-        events = []
+        steps = []
 
         def send(message, sender, recipient):
             nonlocal request_count, reply_count
             involved.update((sender, recipient))
             if isinstance(message, _Request):
                 request_count += 1
-                label = f"consulta {sender} -> {recipient} (TTL {message.ttl})" if trace else None
+                if trace:
+                    steps.append(SearchEvent("request", sender, recipient, ttl=message.ttl))
             else:
                 reply_count += 1
-                label = f"resposta {sender} -> {recipient} (dono {message.owner})" if trace else None
-            if trace:
-                events.append(label)
+                if trace:
+                    steps.append(SearchEvent("reply", sender, recipient, owner=message.owner))
             pending.append(message)
 
         def finish(owner=None, cache_hit=False, route=()):
             return SearchResult(
-                owner, request_count, reply_count, len(involved), cache_hit, route, tuple(events),
+                owner, request_count, reply_count, len(involved), cache_hit, route,
+                tuple(step.label for step in steps), tuple(steps),
             )
 
         while pending:

@@ -52,6 +52,11 @@ class SearchTests(unittest.TestCase):
                 self.assertEqual((result.messages, result.request_messages, result.reply_messages), (4, 2, 2))
                 self.assertEqual(result.nodes_involved, 3)
                 self.assertEqual(len(result.events), result.messages)
+                self.assertEqual(
+                    [(step.kind, step.sender, step.recipient, step.ttl, step.owner) for step in result.steps],
+                    [("request", "a", "b", 1, None), ("request", "b", "c", 0, None),
+                     ("reply", "c", "b", None, "c"), ("reply", "b", "a", None, "c")],
+                )
 
     def test_ttl_zero_and_resource_at_last_hop(self):
         simulator = Simulator(Network.from_dict(config(("a", "b"), ("b", "c"))))
