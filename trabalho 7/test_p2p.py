@@ -20,6 +20,17 @@ def config(*edges):
 
 
 class NetworkTests(unittest.TestCase):
+    def test_topologias_publicadas_tem_as_ligacoes_e_graus_esperados(self):
+        configuracoes = Path(__file__).with_name("configuracoes")
+        for nome, esperado in {"anel": (12, 12, 2, 2), "grade": (12, 17, 2, 4),
+                               "comunidades": (12, 20, 3, 4)}.items():
+            with self.subTest(topologia=nome):
+                rede = Network.from_file(configuracoes / f"{nome}.json")
+                graus = [len(vizinhos) for vizinhos in rede.neighbors.values()]
+                self.assertEqual((len(graus), sum(graus) // 2, min(graus), max(graus)), esperado)
+                for no, vizinhos in rede.neighbors.items():
+                    self.assertTrue(all(no in rede.neighbors[vizinho] for vizinho in vizinhos))
+
     def test_rejects_disconnected_nodes(self):
         with self.assertRaisesRegex(ValueError, "particionada"):
             Network.from_dict(config(("a", "b"), ("c", "d")))
@@ -42,6 +53,33 @@ class NetworkTests(unittest.TestCase):
 
 
 class SearchTests(unittest.TestCase):
+    def test_parametros_invalidos_sao_rejeitados(self):
+        simulador = Simulator(Network.from_dict(config(("a", "b"))))
+        casos = [("z", "rb", 1, "flooding", "origem"), ("a", " ", 1, "flooding", "resource_id"),
+                 ("a", "rb", -1, "flooding", "ttl"), ("a", "rb", True, "flooding", "ttl"),
+                 ("a", "rb", 1, "outro", "Algoritmo")]
+        for origem, recurso, ttl, algoritmo, erro in casos:
+            with self.subTest(origem=origem, recurso=recurso, ttl=ttl, algoritmo=algoritmo):
+                with self.assertRaisesRegex(ValueError, erro):
+                    simulador.search(origem, recurso, ttl, algoritmo)
+
+    def test_no_isolado_em_rede_de_um_no(self):
+        rede = Network.from_dict({"num_nodes": 1, "min_neighbors": 0, "max_neighbors": 0,
+                                  "resources": {"a": ["ra"]}, "edges": []})
+        for algoritmo in ALGORITHMS:
+            with self.subTest(algoritmo=algoritmo):
+                busca = Simulator(rede).search("a", "ausente", 5, algoritmo, trace=True)
+                self.assertEqual((busca.owner, busca.messages, busca.nodes_involved, busca.steps), (None, 0, 1, ()))
+
+    def test_replicas_podem_responder_pelo_mesmo_recurso(self):
+        dados = config(("a", "b"), ("a", "c")) | {"resources": {"a": ["ra"], "b": ["r"], "c": ["r"]}}
+        simulador = Simulator(Network.from_dict(dados))
+        resultado = simulador.search("a", "r", 1, "flooding", trace=True)
+        respostas = [step.owner for step in resultado.steps if step.kind == "reply"]
+        self.assertCountEqual(respostas, ("b", "c"))
+        self.assertEqual(resultado.owner, respostas[0])
+        self.assertEqual(resultado.route, ("a", resultado.owner))
+
     def test_two_hops_and_two_reply_messages_for_all_variants(self):
         network = Network.from_dict(config(("a", "b"), ("b", "c")))
         for algo in ALGORITHMS:

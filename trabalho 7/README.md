@@ -77,6 +77,8 @@ A busca recebe a origem, o recurso, o TTL e o algoritmo, nessa ordem. Use `--see
 
 ## Comparação experimental
 
+A apresentação usa a bateria original descrita abaixo. A [bateria ampliada](#bateria-ampliada) tem resultados próprios em `resultados/ampliado/`.
+
 ```bash
 python3 -m unittest -v
 python3 experimentos.py
@@ -113,6 +115,38 @@ Para regerar os três gráficos a partir de `resultados/resumo.csv`, execute o c
 
 ```bash
 uv run --no-project --with matplotlib python gerar_graficos.py
+```
+
+### Bateria ampliada
+
+A bateria ampliada executa **25.920 buscas em 180 cenários**. Combina as três topologias, os quatro algoritmos, os TTLs **0, 2, 5, 10 e 15** e três condições de cache. Em cada cenário, são **132 pedidos por recursos de outros nós**, um para cada par ordenado de origem e dono, mais **12 pedidos por um recurso ausente**, um por origem. Cada pedido recebe uma semente reproduzível, compartilhada entre os cenários.
+
+| Condição | Como o simulador começa a busca |
+| --- | --- |
+| Vazio | Todos os nós começam com cache vazio. |
+| Em um vizinho | Um vizinho elegível da origem recebe a localização válida do recurso. O vizinho é sorteado de forma reproduzível entre os que não possuem o recurso. O custo dessa preparação sintética fica fora da medição. |
+| Na origem | Uma inundação informada com TTL 11 resolve o pedido antes da medição e preenche o cache da origem. O custo da primeira busca é registrado separadamente. |
+
+O resumo separa a **taxa de sucesso entre recursos existentes** da taxa geral, que também inclui os recursos ausentes. Registra o custo médio de procurar um recurso ausente, o **p95 das mensagens por busca** e os saltos até o nó que respondeu. O p95 é o menor número de mensagens que cobre pelo menos 95% das buscas do cenário.
+
+Na grade com TTL 5, o passeio informado encontrou **35,6%** dos recursos existentes com cache vazio, **79,5%** com a informação em um vizinho e **100%** quando a origem já conhecia a localização. Nessas mesmas condições, o custo médio dos pedidos por recursos existentes foi de **5,40**, **4,10** e **0** mensagens. Preparar o cache na origem custou em média **20,40 mensagens por pedido existente**.
+
+![Taxa de sucesso para recursos existentes por TTL, topologia e estratégia](resultados/ampliado/graficos/alcance-por-ttl.png)
+
+- [Alcance por condição de cache](resultados/ampliado/graficos/alcance-por-cache.png)
+- [Percentil 95 de mensagens por busca](resultados/ampliado/graficos/p95-mensagens.png)
+- [Custo de procurar recursos ausentes](resultados/ampliado/graficos/custo-recursos-ausentes.png)
+- [Custo acumulado em até seis consultas ao mesmo recurso](resultados/ampliado/graficos/custo-acumulado.png)
+- [Resumo dos 180 cenários](resultados/ampliado/resumo.csv) e [medição por busca em CSV compactado](resultados/ampliado/buscas.csv.gz)
+
+O custo acumulado é calculado com as médias observadas. Ele soma o custo da primeira busca e o das repetições, comparando estratégias que encontraram todos os recursos existentes. A suíte de **24 testes** cobre o simulador, a metodologia das buscas e a API usada pela interface visual.
+
+Na pasta `trabalho 7`, execute os comandos abaixo para reproduzir a bateria ampliada.
+
+```bash
+python3 -m unittest -v
+python3 experimentos.py --ampliado
+uv run --no-project --with matplotlib python gerar_graficos.py --ampliado
 ```
 
 ## Onde encontrar as partes principais
